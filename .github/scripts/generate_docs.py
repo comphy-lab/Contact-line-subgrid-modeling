@@ -2907,6 +2907,12 @@ def main() -> int:
             return 1
         # Only a build with every required stage successful is trusted.
         stamp_path.write_text(SANITISER_VERSION + "\n", encoding='utf-8')
+        # Completion token for build.sh: written only after the stamp, i.e. after a
+        # complete build, and unique to this invocation.
+        _completion_file = os.environ.get('COMPHY_DOCS_COMPLETION_FILE')
+        if _completion_file:
+            Path(_completion_file).write_text(
+                os.environ.get('COMPHY_DOCS_COMPLETION_TOKEN', ''), encoding='utf-8')
         print("\nDocumentation generation complete.")
         print(f"Output generated in: {DOCS_DIR}")
         return 0
