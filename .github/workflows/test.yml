@@ -13,9 +13,16 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
-      - name: Verify documentation security and failure gates
+      - name: Install documentation sanitiser
         run: |
-          python3 -m unittest discover -s .github/tests -p 'test_*.py' -v
+          python3 -m venv "${RUNNER_TEMP}/docs-venv"
+          "${RUNNER_TEMP}/docs-venv/bin/python" -m pip install \
+            "$(grep -E '^nh3' .github/scripts/requirements.txt)"
+      - name: Verify documentation security and failure gates
+        env:
+          PYTHONPATH: ${{ github.workspace }}/.github/scripts
+        run: |
+          "${RUNNER_TEMP}/docs-venv/bin/python" -m unittest discover -s .github/tests -p 'test_*.py' -v
           node .github/tests/test_search_helper.js
 
   standalone-c99:
